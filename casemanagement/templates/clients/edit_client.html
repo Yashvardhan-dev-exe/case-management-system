@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Edit Client | Case Management{% endblock %}
+{% block content %}<div class="container ls-page" style="max-width:900px"><div class="card ls-card"><div class="card-body"><div class="mb-4"><h1 class="ls-page-heading mb-1">Edit Client Profile</h1><p class="ls-page-subtitle mb-0">Update client profile information before continuing to the ABA workflow.</p></div><form method="POST">{% csrf_token %}{{ form.as_p }}<div class="d-flex gap-2 flex-wrap mt-4"><button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Update Client</button><a href="/clients/edit/{{ client.id }}/workflow/" class="btn btn-outline-secondary">Cancel</a></div></form></div></div></div>{% endblock %}

@@ -1,0 +1,43 @@
+<section class="container-fluid ls-page pt-0 pb-4" aria-labelledby="performance-tracker-title">
+    <div class="card ls-card">
+        <div class="card-body">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <div>
+                    <h2 id="performance-tracker-title" class="ls-panel-title mb-1">Performance Tracker</h2>
+                    {% if has_performance_data %}
+                        <div class="ls-muted small">Performance summary from the latest uploaded workbook.</div>
+                    {% endif %}
+                </div>
+                {% if has_performance_data %}
+                    <span class="badge text-bg-light">Latest month: {{ monthly_labels|last }}</span>
+                {% endif %}
+            </div>
+
+            {% if has_performance_data %}
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4"><div class="border rounded-3 p-3 h-100"><div class="metric-label">Monthly service hours</div><div class="fs-3 fw-semibold mt-2">{{ latest_total_hours|floatformat:1 }}</div></div></div>
+                    <div class="col-sm-4"><div class="border rounded-3 p-3 h-100"><div class="metric-label">Clients served</div><div class="fs-3 fw-semibold mt-2">{{ latest_client_count }}</div></div></div>
+                    <div class="col-sm-4"><div class="border rounded-3 p-3 h-100"><div class="metric-label">Hours per client</div><div class="fs-3 fw-semibold mt-2">{{ latest_hours_per_client|floatformat:1 }}</div></div></div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <h3 class="ls-panel-title fs-6 mb-2">Monthly performance</h3>
+                        <div class="table-responsive"><table class="table ls-table mb-0"><thead><tr><th>Month</th><th>Clients</th><th>BCBA hours</th><th>RBT hours</th><th>Total hours</th></tr></thead><tbody>{% for month in tracker_months %}<tr><td>{{ month.label }}</td><td>{{ month.clients|floatformat:0 }}</td><td>{{ month.bcba|floatformat:1 }}</td><td>{{ month.rbt|floatformat:1 }}</td><td class="fw-semibold">{{ month.total|floatformat:1 }}</td></tr>{% endfor %}</tbody></table></div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h3 class="ls-panel-title fs-6 mb-2">Recent weekly service hours</h3>
+                        <div class="table-responsive"><table class="table ls-table mb-0"><thead><tr><th>Week</th><th>Clients</th><th>RBT hours</th><th>BCBA hours</th></tr></thead><tbody>{% for week in tracker_weeks %}<tr><td>{{ week.label }}</td><td>{{ week.clients|floatformat:0 }}</td><td>{{ week.rbt|floatformat:1 }}</td><td>{{ week.bcba|floatformat:1 }}</td></tr>{% endfor %}</tbody></table></div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="ls-empty-state d-flex align-items-center justify-content-center text-center px-4">
+                    <div>
+                        <i class="bi bi-speedometer2 display-6 d-block mb-2"></i>
+                        <strong class="d-block mb-1">Performance data not connected yet.</strong>
+                        <span>An administrator can upload the daily performance workbook to populate this tracker.</span>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
