@@ -1,5 +1,7 @@
 # Case Management System
 
+[![CI](https://github.com/Yashvardhan-dev-exe/case-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Yashvardhan-dev-exe/case-management-system/actions/workflows/ci.yml)
+
 A full-stack web application for centralized client case records, ABA workflow tracking, employee management, dashboard analytics, and reporting — with role-based access enforced on the backend.
 
 > **Demo data warning:** This project handles sensitive case information. Use only fictional demo records for screenshots, demos, and portfolio use. Never commit real client records, databases, uploaded files, or secrets to version control.
@@ -11,7 +13,7 @@ A full-stack web application for centralized client case records, ABA workflow t
 - **Clients** — search and filters (priority, insurance, status, stage), add/edit through a popup form with grouped sections and inline validation, client detail view, delete confirmation.
 - **ABA workflow** — a 27-step intake workflow per client (inquiry through therapy start), grouped into collapsible phases, with status/date/notes editing, completed-step timeline showing who updated each step and when, and automatic progress calculation. PCP-signature steps apply only where required.
 - **Cases** — case queue with case ID, assignee, priority, current workflow stage, progress, and expected start date, with search/filter/sort.
-- **Doctors** — administrator-managed doctor list used by workflow steps.
+- **BCBA / Doctors** — administrator-managed BCBA list used by the BCBA workflow steps (4, 8, 16, 18, 20) and the Assigned BCBA dropdown.
 - **Employees** — administrator-managed employee accounts with Administrator/Viewer roles and active/inactive status. Passwords are write-only and hashes are never returned by the API.
 - **Reports** — administrator-only analytics with priority/insurance/status and date filters, workflow-completion statistics, employee workload chart, CSV/Excel-compatible export, and print/PDF view.
 - **Settings** — profile view, change password, and device-local notification preferences.
@@ -19,7 +21,9 @@ A full-stack web application for centralized client case records, ABA workflow t
 
 ## Screenshots
 
-_Add screenshots here before publishing (use fictional demo data only):_
+<!-- TODO: add screenshots using fictional demo data only (never real client records). -->
+
+_Screenshots coming soon — fictional demo data only:_
 
 - Login page
 - Dashboard with charts
@@ -174,7 +178,7 @@ All endpoints are under `/api/`. Protected endpoints require a logged-in session
 |---|---|---|
 | View dashboard, clients, cases, workflow | Yes | Yes |
 | Add/edit/delete clients, update workflow | Yes | No |
-| Doctors, employees, reports | Yes | No |
+| BCBA/doctors, employees, reports | Yes | No |
 | See Admin Notes | Yes | No — omitted by the backend API |
 | Change own password | Yes | Yes |
 
@@ -198,7 +202,7 @@ Role-based API tests use fictional records in a separate test database:
 python manage.py test api -v 2
 ```
 
-The suite (32 tests) covers Administrator/Viewer login, client CRUD and workflow permissions, Admin Notes isolation, session persistence across refresh-like requests, logout protection, inactive-account rejection, sensitive-field exclusion from list payloads, and password-change rules.
+The suite (43 tests) covers Administrator/Viewer login, client CRUD and workflow permissions, Admin Notes isolation, session persistence across refresh-like requests, logout protection, inactive-account rejection, sensitive-field exclusion from list payloads, password-change rules, BCBA dropdown selection/validation on the BCBA steps, and workflow autosave identity (spoof-proof completed-by/last-edited with automatic date on In Progress/Completed). The same suite and a frontend production build run in GitHub Actions CI on every push and pull request.
 
 ## Deployment Notes
 
@@ -220,4 +224,4 @@ See `docs/PRODUCTION_CHECKLIST.md` for the full pre-deployment checklist.
 - Performance-workbook upload in the React dashboard (currently in legacy pages).
 - Audit log of record changes.
 - Email/notification reminders for upcoming expected start dates.
-- Automated frontend tests and CI.
+- Automated frontend tests.
