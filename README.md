@@ -1,231 +1,223 @@
 # Case Management System
 
-A web-based Case Management System developed using **Python and Django** to streamline internal case management operations, employee management, appointment tracking, and workflow monitoring.
+A full-stack web application for centralized client case records, ABA workflow tracking, employee management, dashboard analytics, and reporting — with role-based access enforced on the backend.
 
-## 📌 Project Overview
+> **Demo data warning:** This project handles sensitive case information. Use only fictional demo records for screenshots, demos, and portfolio use. Never commit real client records, databases, uploaded files, or secrets to version control.
 
-This Case Management System is designed to provide a centralized platform for managing children's case-related information and administrative operations.
+## Features
 
-The application helps authorized management staff organize client records, manage employees, track appointments, monitor case workflows, and view operational statistics through an administrative dashboard.
+- **Authentication and roles** — session login for employee accounts and Django administrator accounts; Administrator (full access) and Viewer (read-only) roles enforced by Django REST Framework permissions, not only by the UI.
+- **Dashboard** — KPI cards (total clients, active cases, pending intake, therapy started), case-status donut chart, insurance distribution bars, priority queue, upcoming expected starts, recent cases, recent activity, and attention items.
+- **Clients** — search and filters (priority, insurance, status, stage), add/edit through a popup form with grouped sections and inline validation, client detail view, delete confirmation.
+- **ABA workflow** — a 27-step intake workflow per client (inquiry through therapy start), grouped into collapsible phases, with status/date/notes editing, completed-step timeline showing who updated each step and when, and automatic progress calculation. PCP-signature steps apply only where required.
+- **Cases** — case queue with case ID, assignee, priority, current workflow stage, progress, and expected start date, with search/filter/sort.
+- **Doctors** — administrator-managed doctor list used by workflow steps.
+- **Employees** — administrator-managed employee accounts with Administrator/Viewer roles and active/inactive status. Passwords are write-only and hashes are never returned by the API.
+- **Reports** — administrator-only analytics with priority/insurance/status and date filters, workflow-completion statistics, employee workload chart, CSV/Excel-compatible export, and print/PDF view.
+- **Settings** — profile view, change password, and device-local notification preferences.
+- **Priority scoring** — configurable scoring from diagnosis, insurance response, communication rating, urgency, waiting days, expected therapy hours, location availability, and age, producing Critical/High/Medium/Low levels. These are application categorization rules, not medical diagnoses.
 
-## 🎯 Objectives
+## Screenshots
 
-- Centralize case-related information.
-- Simplify employee and client management.
-- Organize appointment records.
-- Track case workflow progress.
-- Implement role-based access control.
-- Provide dashboard statistics and reports.
-- Reduce manual administrative work.
+_Add screenshots here before publishing (use fictional demo data only):_
 
-## ✨ Key Features
+- Login page
+- Dashboard with charts
+- Clients list and Add Client popup
+- Client detail with ABA workflow timeline
+- Reports page
 
-### 1. Authentication
-- Secure user login.
-- User session management.
-- Role-based access.
+## Technology Stack
 
-### 2. Dashboard
-- Key Performance Indicators (KPIs).
-- Case-related statistics.
-- Performance visualizations.
-- Centralized overview.
-
-### 3. Employee Management
-- Add employees.
-- Edit employee information.
-- Manage employee accounts.
-- Administrator and Viewer roles.
-
-### 4. Client Management
-- Maintain children's case-related records.
-- Organize client information.
-- Support case management operations.
-
-### 5. Appointment Management
-- Maintain appointment information.
-- Organize scheduling records.
-
-### 6. Case Workflow Management
-- Track case processing stages.
-- Manage ABA-related workflow steps.
-- Support insurance-specific requirements.
-- Apply configurable case severity classifications.
-
-### 7. Reports and Analytics
-- Display available performance information.
-- Monitor case-related statistics.
-- Present information through dashboard visualizations.
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
+| Layer | Technology |
 |---|---|
-| Python | Backend programming |
-| Django | Web framework |
-| SQLite | Database |
-| HTML5 | Frontend structure |
-| CSS3 | Styling |
-| JavaScript | Interactivity |
-| Chart.js | Data visualization |
+| Backend | Python, Django 6, Django REST Framework |
+| Frontend | React 19, Vite |
+| Database | SQLite (local/demo) |
+| Charts | Inline SVG charts (no chart library) |
+| Styling | Custom CSS design system (Navy `#14213D`, Teal `#14B8A6`, Inter) |
+| Auth | Django session authentication with CSRF protection |
 
-## 🏗️ Architecture
+The React frontend uses internal page-state navigation, a small fetch-based API service, and inline SVG icons/charts. React Router, Axios, Recharts, and icon libraries are intentionally not required.
 
-The application follows Django's **MVT (Model-View-Template)** architecture.
+## Architecture
 
-- **Model:** Defines database structure and data relationships.
-- **View:** Handles application logic and requests.
-- **Template:** Displays the user interface using HTML and Django Template Language.
+```text
+React (Vite, port 5173)
+        |  fetch /api/* (Vite proxy in development)
+        v
+Django REST Framework API (port 8000)
+        |
+        +-- accounts   employee accounts and roles
+        +-- clients    client records, doctors, ABA workflow
+        +-- dashboard  dashboard statistics
+        +-- reports    report filters and CSV export
+        +-- api        REST endpoints, serializers, permissions
+        |
+        v
+SQLite database
+```
 
-### Application Flow
+Legacy Django template pages remain available alongside the React frontend; both use the same models and database.
 
-1. User accesses the application.
-2. Django handles URL routing.
-3. Authentication verifies user credentials.
-4. Role-based permissions determine access.
-5. Views process application requests.
-6. Models communicate with the SQLite database.
-7. Templates display the requested information.
+## Project Structure
 
-## 👥 User Roles
+```text
+case-management-system/
+|-- accounts/            Employee accounts, roles, legacy login pages
+|-- api/                 REST API: views, serializers, permissions, tests
+|-- clients/             Client, Doctor, ABA workflow models and pages
+|-- config/              Django settings and root URLs
+|-- dashboard/           Dashboard statistics
+|-- docs/                Production checklist
+|-- frontend/
+|   |-- src/
+|   |   |-- components/  Sidebar, Navbar, StatCard, DataTable, charts, badges
+|   |   |-- layouts/     Dashboard layout
+|   |   |-- pages/       Login, Dashboard, Clients, Cases, Reports,
+|   |   |                Employees, Doctors, Settings
+|   |   |-- services/    API client and form validation
+|   |   |-- styles/      Global design system CSS
+|   |   |-- App.jsx      App state and page composition
+|   |-- package.json
+|   |-- vite.config.js   Dev proxy: /api -> http://127.0.0.1:8000
+|-- reports/             Reports and CSV export
+|-- templates/           Legacy Django templates
+|-- .env.example         Environment variable template (no real secrets)
+|-- requirements.txt
+|-- manage.py
+```
 
-| Role | Access |
-|---|---|
-| Administrator | Authorized management and editing operations |
-| Viewer | View-only access to permitted information |
-
-## 📂 Project Structure
-
-The project contains the following Django applications:
-
-- `accounts` – User account management.
-- `appointments` – Appointment management.
-- `clients` – Client-related records.
-- `dashboard` – Dashboard and statistics.
-- `reports` – Reporting functionality.
-- `admin` – Administrative functionality.
-- `auth` – Authentication-related functionality.
-
-Django also uses built-in applications such as `sessions`.
-
-*Note: The actual directory structure may differ depending on the project configuration.*
-
-## ⚙️ Installation and Setup
+## Local Setup
 
 ### Prerequisites
 
-- Python 3.14.6 (or a compatible supported version).
-- pip package manager.
-- Windows, Linux, or macOS.
+- Python 3.12+ (developed with Python 3.14)
+- Node.js 20+ and npm
 
-### Step 1: Clone the repository
+### Backend
 
-```bash
-git clone <repository-url>
-```
-
-### Step 2: Navigate to the project directory
-
-```bash
+```powershell
 cd case-management-system
-```
-
-### Step 3: Create a virtual environment
-
-```bash
 python -m venv venv
-```
-
-### Step 4: Activate the virtual environment
-
-**Windows:**
-
-```bash
-venv\Scripts\activate
-```
-
-### Step 5: Install dependencies
-
-```bash
-pip install django
-```
-
-If a `requirements.txt` file is available, use:
-
-```bash
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### Step 6: Apply database migrations
+Edit `.env` and set a real local secret key (generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"`). Never commit `.env`.
 
-```bash
+```powershell
 python manage.py migrate
-```
-
-### Step 7: Create an administrator account
-
-```bash
 python manage.py createsuperuser
-```
-
-### Step 8: Run the development server
-
-```bash
 python manage.py runserver
 ```
 
-Open the application in your browser:
+Backend runs at `http://127.0.0.1:8000/`.
 
-```text
-http://127.0.0.1:8000/
+### Frontend
+
+In a second terminal:
+
+```powershell
+cd case-management-system\frontend
+npm install
+npm run dev
 ```
 
-## 🔐 Security Considerations
+Open `http://localhost:5173/` and log in with the superuser account, or with an employee account created from the Employees page. Both servers must be running; the Vite dev server proxies `/api` requests to Django on port 8000.
 
-- Authentication for authorized users.
-- Role-based access restrictions.
-- Django password hashing.
-- CSRF protection.
-- Session-based user management.
+### Production build check
 
-Production deployment requires additional security configuration, data protection, backups, and compliance validation.
+```powershell
+cd frontend
+npm run build
+```
 
-## 🚀 Future Enhancements
+## Environment Variables
 
-- PostgreSQL database integration.
-- Cloud deployment.
-- Automated appointment notifications.
-- Advanced analytics and reporting.
-- Secure document management.
-- Audit logging.
-- Data backup and recovery.
-- API integration with external services.
+| Variable | Local | Production |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Your local secret | Long random secret from the host's secret store |
+| `DJANGO_DEBUG` | `true` | `false` |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Your domain(s), comma-separated |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | _(empty; Vite origins built in)_ | `https://your-domain` |
+| `DJANGO_SECURE_SSL` | `false` | `true` only behind real HTTPS |
 
-## 🎓 Learning Outcomes
+`DJANGO_SECURE_SSL=true` enables SSL redirect, secure session/CSRF cookies, and HSTS. Keep it `false` for local HTTP development or login cookies will break.
 
-This project demonstrates practical knowledge of:
+## API Summary
 
-- Python programming.
-- Django web development.
-- Database management.
-- Django MVT architecture.
-- Authentication and authorization.
-- CRUD operations.
-- Frontend and backend integration.
-- Dashboard development and data visualization.
+All endpoints are under `/api/`. Protected endpoints require a logged-in session.
 
-## 👨‍💻 Project Information
+| Endpoint | Methods | Access |
+|---|---|---|
+| `/api/health/` | GET | Public |
+| `/api/auth/csrf/` | GET | Public (sets CSRF cookie) |
+| `/api/auth/login/` | POST | Public |
+| `/api/auth/me/` | GET | Logged in |
+| `/api/auth/logout/` | POST | Logged in |
+| `/api/auth/change-password/` | POST | Logged in (own account) |
+| `/api/dashboard/` | GET | Administrator, Viewer |
+| `/api/clients/` | GET, POST | Read: both roles. Create: Administrator |
+| `/api/clients/<id>/` | GET, PUT, PATCH, DELETE | Read: both roles. Write: Administrator |
+| `/api/clients/<id>/workflow/` | GET | Administrator, Viewer |
+| `/api/clients/<id>/workflow/<step_id>/` | PUT, PATCH | Administrator |
+| `/api/doctors/` and `/api/doctors/<id>/` | GET, POST, PUT, PATCH, DELETE | Administrator |
+| `/api/employees/` and `/api/employees/<id>/` | GET, POST, PUT, PATCH, DELETE | Administrator |
+| `/api/reports/` | GET | Administrator |
+| `/api/reports/csv/` | GET | Administrator |
 
-**Project Name:** Case Management System
+## Roles and Security
 
-**Project Type:** Web-Based Application
+| Capability | Administrator | Viewer |
+|---|---|---|
+| View dashboard, clients, cases, workflow | Yes | Yes |
+| Add/edit/delete clients, update workflow | Yes | No |
+| Doctors, employees, reports | Yes | No |
+| See Admin Notes | Yes | No — omitted by the backend API |
+| Change own password | Yes | Yes |
 
-**Backend:** Python / Django
+Security measures in place:
 
-**Database:** SQLite
+- Backend-enforced permissions on every API endpoint.
+- Admin Notes are removed from Viewer API responses on the server, not merely hidden in React.
+- Client list and dashboard payloads exclude phone, email, member ID, and notes.
+- Passwords are hashed; employee password hashes are never returned by the API.
+- CSRF protection on all write requests; session cookies are HttpOnly with SameSite=Lax.
+- Secret key and deployment settings come from environment variables; `.env`, databases, media uploads, virtual environments, and build output are git-ignored.
+- Security headers: content-type nosniff, frame denial, same-origin referrer policy; HSTS and secure cookies when HTTPS is enabled.
 
-**Primary Purpose:** Internal Case Management and Administrative Operations
+This is a portfolio/demo application. Handling real health information in production would additionally require a formal compliance review, encrypted backups, audit logging, access reviews, and a managed database — authentication alone does not make a system compliant.
 
----
+## Tests
 
-*Developed as a web application to improve the organization and management of internal case-related operations.*
+Role-based API tests use fictional records in a separate test database:
+
+```powershell
+python manage.py test api -v 2
+```
+
+The suite (32 tests) covers Administrator/Viewer login, client CRUD and workflow permissions, Admin Notes isolation, session persistence across refresh-like requests, logout protection, inactive-account rejection, sensitive-field exclusion from list payloads, and password-change rules.
+
+## Deployment Notes
+
+No deployment is configured yet. Before deploying:
+
+1. Set production environment variables (`DJANGO_DEBUG=false`, real `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_SECURE_SSL=true` behind HTTPS).
+2. Run `python manage.py collectstatic` and serve static files properly.
+3. Add a production WSGI server (for example Gunicorn) and static-file handling (for example WhiteNoise or the host's static service). These are **not** in `requirements.txt` yet — add and pin them when choosing a host.
+4. Build the frontend with `npm run build` and serve `frontend/dist` from the same origin as the API (or configure CORS/CSRF origins accordingly).
+5. Move from SQLite to a managed database (for example PostgreSQL) for multi-user production use, and set up encrypted backups.
+6. Seed only fictional demo data; create demo Administrator/Viewer accounts with throwaway passwords.
+
+See `docs/PRODUCTION_CHECKLIST.md` for the full pre-deployment checklist.
+
+## Future Scope
+
+- PostgreSQL and cloud deployment with HTTPS.
+- Workflow file attachments in the React UI (currently in legacy pages).
+- Performance-workbook upload in the React dashboard (currently in legacy pages).
+- Audit log of record changes.
+- Email/notification reminders for upcoming expected start dates.
+- Automated frontend tests and CI.

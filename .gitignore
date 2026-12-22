@@ -15,3 +15,12 @@ staticfiles/
 node_modules/
 frontend/node_modules/
 frontend/dist/
+dist/
+.env.*
+!.env.example
+*.sqlite3
+*.log
+.DS_Store
+coverage/
+htmlcov/
+.pytest_cache/

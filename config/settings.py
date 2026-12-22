@@ -32,10 +32,52 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY is not set. Copy .env.example to .env and add a secret key.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+def _env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().strip('"').strip("'").lower() in {"1", "true", "yes", "on"}
+
+
+def _env_list(name, default):
+    value = os.environ.get(name, "")
+    items = [item.strip() for item in value.split(",") if item.strip()]
+    return items or list(default)
+
+
+# Local development stays friendly by default. Production MUST set
+# DJANGO_DEBUG=false in the environment (see .env.example and
+# docs/PRODUCTION_CHECKLIST.md).
+DEBUG = _env_bool("DJANGO_DEBUG", default=True)
+
+ALLOWED_HOSTS = _env_list(
+    "DJANGO_ALLOWED_HOSTS",
+    ["localhost", "127.0.0.1"],
+)
+
+# Enable only behind real HTTPS (production). Keeping this off locally
+# prevents localhost HTTP login/cookie breakage during development.
+SECURE_SSL = _env_bool("DJANGO_SECURE_SSL", default=False)
+
+SECURE_SSL_REDIRECT = SECURE_SSL
+SESSION_COOKIE_SECURE = SECURE_SSL
+CSRF_COOKIE_SECURE = SECURE_SSL
+SECURE_HSTS_SECONDS = 31536000 if SECURE_SSL else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_SSL
+SECURE_HSTS_PRELOAD = SECURE_SSL
+if SECURE_SSL:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+# React reads the csrftoken cookie to send X-CSRFToken, so the CSRF
+# cookie intentionally remains readable by JavaScript (Django default).
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "same-origin" 
 
 
 # Application definition
@@ -138,6 +180,25 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+# collectstatic output for production (ignored by Git).
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Local React (Vite) dev server origins are trusted by default so session
+# login POSTs work locally. Production adds its HTTPS origin through
+# DJANGO_CSRF_TRUSTED_ORIGINS (comma-separated).
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    *_env_list("DJANGO_CSRF_TRUSTED_ORIGINS", []),
+]))
+
+# React uses Django session login (no Basic-auth browser popup).
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+}
 

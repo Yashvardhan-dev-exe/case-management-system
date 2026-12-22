@@ -1,5 +1,5 @@
 from django import forms
-from .models import Client
+from .models import Client, Doctor
 
 
 class ClientForm(forms.ModelForm):
@@ -12,6 +12,21 @@ class ClientForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Assigned BCBA is chosen from the active BCBA (Doctor) list,
+        # consistent with the BCBA workflow-step dropdowns. An existing
+        # value is preserved even if that BCBA was later deactivated.
+        bcba_names = list(
+            Doctor.objects.filter(is_active=True).values_list("name", flat=True)
+        )
+        current = (self.instance.assigned_bcba or "").strip() if self.instance else ""
+        if current and current not in bcba_names:
+            bcba_names.append(current)
+        self.fields["assigned_bcba"] = forms.ChoiceField(
+            label="Assigned BCBA",
+            required=False,
+            choices=[("", "Select BCBA")] + [(name, name) for name in bcba_names],
+            widget=forms.Select(attrs={"class": "form-select"}),
+        )
         self.fields["date_of_birth"].required = True
         self.fields["age"].required = False
         self.fields["age"].widget.attrs["readonly"] = True

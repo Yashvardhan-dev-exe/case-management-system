@@ -15,7 +15,7 @@ def login(request):
         password = request.POST.get("password")
 
         try:
-            user = User.objects.get(username=username)
+            user = User.objects.get(username=username, is_active=True)
 
             if user.check_password(password):
 

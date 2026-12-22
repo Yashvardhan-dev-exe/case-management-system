@@ -1,6 +1,45 @@
 from django.urls import path
-from .views import health_check
+
+from .views import (
+    change_password_view,
+    client_detail,
+    client_list,
+    csrf_token,
+    dashboard_view,
+    doctor_detail,
+    doctor_list,
+    employee_detail,
+    employee_list,
+    health_check,
+    login_view,
+    logout_view,
+    me_view,
+    reports_csv,
+    reports_view,
+    workflow_list,
+    workflow_step_update,
+)
 
 urlpatterns = [
-    path('health/', health_check, name='health-check'),
+    path("health/", health_check, name="health-check"),
+    path("auth/csrf/", csrf_token, name="auth-csrf"),
+    path("auth/login/", login_view, name="auth-login"),
+    path("auth/logout/", logout_view, name="auth-logout"),
+    path("auth/me/", me_view, name="auth-me"),
+    path("auth/change-password/", change_password_view, name="auth-change-password"),
+    path("dashboard/", dashboard_view, name="dashboard"),
+    path("clients/", client_list, name="client-list"),
+    path("clients/<int:pk>/", client_detail, name="client-detail"),
+    path("clients/<int:pk>/workflow/", workflow_list, name="client-workflow"),
+    path(
+        "clients/<int:pk>/workflow/<int:step_id>/",
+        workflow_step_update,
+        name="client-workflow-step",
+    ),
+    path("doctors/", doctor_list, name="doctor-list"),
+    path("doctors/<int:pk>/", doctor_detail, name="doctor-detail"),
+    path("employees/", employee_list, name="employee-list"),
+    path("employees/<int:pk>/", employee_detail, name="employee-detail"),
+    path("reports/", reports_view, name="reports"),
+    path("reports/csv/", reports_csv, name="reports-csv"),
 ]
